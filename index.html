@@ -4,54 +4,126 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>투두리스트</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="styles.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'pastel-pink': '#fbc2eb',
+                        'pastel-blue': '#a6c1ee',
+                        'pastel-purple': '#e0c3fc',
+                        'pastel-sky': '#8ec5fc',
+                        'pastel-peach': '#fed6e3',
+                        'pastel-mint': '#a8edea',
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>✨ 투두리스트</h1>
-            <div class="view-toggle">
-                <button class="toggle-btn active" data-view="list">리스트</button>
-                <button class="toggle-btn" data-view="calendar">달력</button>
+<body class="bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100 min-h-screen p-4 sm:p-6 lg:p-8">
+    <div class="max-w-7xl mx-auto bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-12">
+        <!-- Header -->
+        <header class="text-center mb-8 sm:mb-12">
+            <h1 class="gradient-text text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 sm:mb-8 tracking-wider">
+                ✨ 투두리스트
+            </h1>
+            <div class="flex gap-3 justify-center flex-wrap">
+                <button class="toggle-btn active px-6 sm:px-8 py-3 rounded-full font-semibold transition-all duration-300 text-sm sm:text-base" data-view="list">
+                    📝 리스트
+                </button>
+                <button class="toggle-btn px-6 sm:px-8 py-3 rounded-full font-semibold transition-all duration-300 text-sm sm:text-base" data-view="calendar">
+                    📅 달력
+                </button>
             </div>
         </header>
 
-        <!-- 할 일 추가 폼 -->
-        <div class="add-todo-section">
-            <input type="text" id="todoInput" placeholder="할 일을 입력하세요...">
-            <input type="date" id="todoDate" required>
-            <button id="addBtn" class="btn-add">추가</button>
+        <!-- Add Todo Section -->
+        <div class="mb-8 sm:mb-10">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input 
+                    type="text" 
+                    id="todoInput" 
+                    placeholder="할 일을 입력하세요..." 
+                    class="flex-1 px-4 sm:px-6 py-3 sm:py-4 border-2 border-pink-200 rounded-2xl focus:border-pink-400 focus:ring-4 focus:ring-pink-200 focus:outline-none transition-all text-base"
+                >
+                <input 
+                    type="date" 
+                    id="todoDate" 
+                    class="px-4 sm:px-6 py-3 sm:py-4 border-2 border-pink-200 rounded-2xl focus:border-pink-400 focus:ring-4 focus:ring-pink-200 focus:outline-none transition-all text-base"
+                >
+                <button 
+                    id="addBtn" 
+                    class="px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-pastel-mint to-pastel-peach hover:from-pastel-peach hover:to-pastel-mint text-gray-700 font-bold rounded-2xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 text-base"
+                >
+                    ➕ 추가
+                </button>
+            </div>
         </div>
 
-        <!-- 리스트 보기 -->
+        <!-- List View -->
         <div id="listView" class="view-container active">
-            <div class="todo-list" id="todoList">
-                <!-- 할 일 항목들이 여기에 추가됩니다 -->
+            <div id="todoList" class="space-y-3 sm:space-y-4">
+                <!-- Todo items will be added here -->
             </div>
         </div>
 
-        <!-- 달력 보기 -->
+        <!-- Calendar View -->
         <div id="calendarView" class="view-container">
-            <div class="calendar-header">
-                <button id="prevMonth" class="month-nav">◀</button>
-                <h2 id="currentMonth"></h2>
-                <button id="nextMonth" class="month-nav">▶</button>
+            <div class="flex items-center justify-between mb-6 sm:mb-8 flex-wrap gap-4">
+                <button 
+                    id="prevMonth" 
+                    class="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-pastel-pink to-pastel-blue text-white rounded-xl hover:shadow-lg transform hover:scale-110 transition-all duration-300 text-lg sm:text-xl font-bold"
+                >
+                    ◀
+                </button>
+                <h2 id="currentMonth" class="text-2xl sm:text-3xl lg:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-500">
+                </h2>
+                <button 
+                    id="nextMonth" 
+                    class="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-pastel-pink to-pastel-blue text-white rounded-xl hover:shadow-lg transform hover:scale-110 transition-all duration-300 text-lg sm:text-xl font-bold"
+                >
+                    ▶
+                </button>
             </div>
-            <div class="calendar" id="calendar">
-                <!-- 달력이 여기에 생성됩니다 -->
+            <div id="calendar" class="grid grid-cols-7 gap-1 sm:gap-2 lg:gap-3">
+                <!-- Calendar will be generated here -->
             </div>
         </div>
     </div>
 
-    <!-- 수정 모달 -->
-    <div id="editModal" class="modal">
-        <div class="modal-content">
-            <h2>할 일 수정</h2>
-            <input type="text" id="editTodoInput" placeholder="할 일을 입력하세요...">
-            <input type="date" id="editTodoDate">
-            <div class="modal-buttons">
-                <button id="saveEditBtn" class="btn-save">저장</button>
-                <button id="cancelEditBtn" class="btn-cancel">취소</button>
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 sm:p-10 max-w-lg w-full mx-4 shadow-2xl transform transition-all animate-modal">
+            <h2 class="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-500 mb-6">
+                ✏️ 할 일 수정
+            </h2>
+            <input 
+                type="text" 
+                id="editTodoInput" 
+                placeholder="할 일을 입력하세요..." 
+                class="w-full px-4 sm:px-6 py-3 sm:py-4 border-2 border-pink-200 rounded-2xl focus:border-pink-400 focus:ring-4 focus:ring-pink-200 focus:outline-none transition-all mb-4 text-base"
+            >
+            <input 
+                type="date" 
+                id="editTodoDate" 
+                class="w-full px-4 sm:px-6 py-3 sm:py-4 border-2 border-pink-200 rounded-2xl focus:border-pink-400 focus:ring-4 focus:ring-pink-200 focus:outline-none transition-all mb-6 text-base"
+            >
+            <div class="flex gap-3 justify-end flex-wrap">
+                <button 
+                    id="cancelEditBtn" 
+                    class="px-6 sm:px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold rounded-xl transition-all duration-300 text-base"
+                >
+                    취소
+                </button>
+                <button 
+                    id="saveEditBtn" 
+                    class="px-6 sm:px-8 py-3 bg-gradient-to-r from-pastel-mint to-pastel-peach text-gray-700 font-bold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 text-base"
+                >
+                    💾 저장
+                </button>
             </div>
         </div>
     </div>
@@ -59,4 +131,3 @@
     <script src="script.js"></script>
 </body>
 </html>
-

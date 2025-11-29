@@ -203,7 +203,7 @@ function renderTodos() {
     todoList.innerHTML = '';
 
     if (todos.length === 0) {
-        todoList.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">할 일이 없습니다. 새로운 할 일을 추가해보세요!</p>';
+        todoList.innerHTML = '<div class="text-center text-gray-400 py-12 sm:py-16"><p class="text-lg sm:text-xl">🎯 할 일이 없습니다.<br>새로운 할 일을 추가해보세요!</p></div>';
         return;
     }
 
@@ -219,17 +219,24 @@ function renderTodos() {
         
         todoItem.innerHTML = `
             <div class="todo-content">
-                <div class="todo-text">${todo.text}</div>
+                <div class="todo-text">${escapeHtml(todo.text)}</div>
                 <div class="todo-date">📅 ${formattedDate}</div>
             </div>
             <div class="todo-actions">
-                <button class="btn-edit" onclick="editTodo(${todo.id})">수정</button>
-                <button class="btn-delete" onclick="deleteTodo(${todo.id})">삭제</button>
+                <button class="btn-edit" onclick="editTodo(${todo.id})">✏️ 수정</button>
+                <button class="btn-delete" onclick="deleteTodo(${todo.id})">🗑️ 삭제</button>
             </div>
         `;
         
         todoList.appendChild(todoItem);
     });
+}
+
+// HTML 이스케이프 함수
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
 }
 
 // 달력 렌더링
@@ -315,16 +322,29 @@ function createDayElement(year, month, day, isOtherMonth) {
         const todosContainer = document.createElement('div');
         todosContainer.className = 'day-todos';
         
-        dayTodos.forEach(todo => {
+        // 최대 3개만 표시 (모바일 고려)
+        const displayTodos = dayTodos.slice(0, 3);
+        displayTodos.forEach(todo => {
             const todoItem = document.createElement('div');
             todoItem.className = 'day-todo-item';
-            todoItem.textContent = todo.text;
+            todoItem.textContent = todo.text.length > 15 ? todo.text.substring(0, 15) + '...' : todo.text;
+            todoItem.title = todo.text; // 전체 텍스트는 툴팁으로
             todoItem.addEventListener('click', (e) => {
                 e.stopPropagation();
                 editTodo(todo.id);
             });
             todosContainer.appendChild(todoItem);
         });
+        
+        // 더 많은 할 일이 있으면 표시
+        if (dayTodos.length > 3) {
+            const moreItem = document.createElement('div');
+            moreItem.className = 'day-todo-item';
+            moreItem.textContent = `+${dayTodos.length - 3}개 더`;
+            moreItem.style.fontWeight = 'bold';
+            moreItem.style.textAlign = 'center';
+            todosContainer.appendChild(moreItem);
+        }
         
         dayEl.appendChild(todosContainer);
     }
